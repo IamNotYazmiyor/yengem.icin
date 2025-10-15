@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bedava İnternet Kampanyası</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; /* Sayfa kaydırmayı engelle */
+        }
+        #jumpscare {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-size: cover;
+            background-position: center;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center h-screen">
+
+    <div id="main-container" class="w-full max-w-md mx-auto p-6 bg-gray-800 rounded-2xl shadow-lg text-center transition-opacity duration-500">
+        
+        <!-- Adım 1: İnternet Al Butonu -->
+        <div id="step1">
+            <h1 class="text-4xl font-bold text-cyan-400 mb-2">Bedava 10GB İnternet!</h1>
+            <p class="text-gray-400 mb-8">Kampanyayı kaçırma, hemen internetini kap!</p>
+            <button id="get-internet-btn" class="w-full bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-3 px-4 rounded-lg text-lg transition-all duration-300 transform hover:scale-105">
+                İNTERNET AL
+            </button>
+        </div>
+
+        <!-- Adım 2: Numara Girme -->
+        <div id="step2" class="hidden">
+            <h2 class="text-2xl font-semibold text-cyan-400 mb-4">Onay için Son Adım</h2>
+            <p class="text-gray-400 mb-6">Lütfen telefon numaranızı giriniz.</p>
+            <input type="tel" id="phone-number" placeholder="5XX XXX XX XX" class="w-full bg-gray-700 border-2 border-gray-600 text-white text-center text-lg rounded-lg p-3 mb-6 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent">
+            <button id="submit-number-btn" class="w-full bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-3 px-4 rounded-lg text-lg transition-all duration-300 transform hover:scale-105">
+                GÖNDER
+            </button>
+        </div>
+
+        <!-- Adım 3: Yükleme Barı -->
+        <div id="step3" class="hidden">
+            <h2 class="text-2xl font-semibold text-cyan-400 mb-4">İnternet Paketi Yükleniyor...</h2>
+            <p class="text-gray-400 mb-6">Lütfen bekleyiniz, bu işlem birkaç saniye sürebilir.</p>
+            <div class="w-full bg-gray-700 rounded-full h-8 border-2 border-gray-600 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-cyan-500 to-blue-500 h-full text-center text-sm text-white font-bold leading-8 transition-all duration-300" style="width: 0%;">
+                </div>
+            </div>
+            <p id="progress-text" class="mt-4 text-2xl font-bold text-cyan-300">0%</p>
+        </div>
+
+    </div>
+
+    <!-- Jumpscare Elemanı -->
+    <div id="jumpscare" class="hidden" style="background-image: url('data:image/jpeg;base64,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');"></div>
+
+    <script>
+        // DOM elementlerini seçme
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+        const mainContainer = document.getElementById('main-container');
+
+        const getInternetBtn = document.getElementById('get-internet-btn');
+        const submitNumberBtn = document.getElementById('submit-number-btn');
+        const phoneNumberInput = document.getElementById('phone-number');
+        
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        
+        const jumpscare = document.getElementById('jumpscare');
+
+        // Korkunç ses için Tone.js synth'i oluşturma
+        // Tarayıcılar, kullanıcı etkileşimi olmadan sesi başlatmayı engelleyebilir.
+        // Butona tıklandığında Tone.js'i başlatıyoruz.
+        let synth;
+        getInternetBtn.addEventListener('click', async () => {
+            await Tone.start();
+            console.log('Audio context started');
+            
+            synth = new Tone.NoiseSynth({
+                noise: { type: 'white' },
+                envelope: {
+                    attack: 0.005,
+                    decay: 0.1,
+                    sustain: 0.3,
+                    release: 1
+                }
+            }).toDestination();
+            
+            // Adım 1'i gizle, Adım 2'yi göster
+            step1.classList.add('hidden');
+            step2.classList.remove('hidden');
+        });
+
+        // Numara gönderme butonu
+        submitNumberBtn.addEventListener('click', () => {
+             // Basit bir numara formatı kontrolü
+            if (phoneNumberInput.value.length < 10) {
+                alert('Lütfen geçerli bir telefon numarası girin.');
+                return;
+            }
+
+            step2.classList.add('hidden');
+            step3.classList.remove('hidden');
+
+            // Yükleme barını başlat
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    // Yükleme bittiğinde jumpscare'i tetikle
+                    triggerJumpscare();
+                } else {
+                    width += Math.floor(Math.random() * 5) + 1; // Rastgele artış
+                    width = Math.min(width, 100); // 100'ü geçmesin
+                    progressBar.style.width = width + '%';
+                    progressText.textContent = width + '%';
+                }
+            }, 75); // Her 150 milisaniyede bir güncelle
+        });
+
+        function triggerJumpscare() {
+            // Ana içeriği gizle
+            mainContainer.classList.add('opacity-0');
+            document.body.classList.remove('bg-gray-900');
+            document.body.classList.add('bg-black');
+
+
+            // Jumpscare'i göster
+            jumpscare.classList.remove('hidden');
+
+            // Korkunç sesi çal
+            if (synth) {
+                synth.triggerAttackRelease("C4", "0.5s");
+                // Daha karmaşık bir ses için
+                 setTimeout(() => synth.triggerAttackRelease("G#2", "1s"), 200);
+            }
+            
+             // Ekranı titreştirme efekti
+            let shakeCount = 0;
+            const shakeInterval = setInterval(() => {
+                const x = Math.random() * 30 - 15;
+                const y = Math.random() * 30 - 15;
+                jumpscare.style.transform = `translate(${x}px, ${y}px)`;
+                shakeCount++;
+                if (shakeCount > 20) {
+                    clearInterval(shakeInterval);
+                    jumpscare.style.transform = 'none';
+                }
+            }, 50);
+
+        }
+
+        // Telefon numarası girişi için basit formatlama
+        phoneNumberInput.addEventListener('input', (e) => {
+            let x = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/);
+            e.target.value = !x[2] ? x[1] : x[1] + ' ' + x[2] + (x[3] ? ' ' + x[3] : '') + (x[4] ? ' ' + x[4] : '');
+        });
+
+    </script>
+</body>
+</html>
+
